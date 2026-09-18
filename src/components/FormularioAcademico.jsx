@@ -56,7 +56,7 @@ function FormularioAcademico({ persona, setpersona, siguiente, anterior }) {
             return; 
         }
       
-        if (persona.anio.trim() === "")
+        if (persona.anio_graduacion.trim() === "")
           {
             alert("Ingresar el año de graduación")
       
@@ -112,8 +112,8 @@ function FormularioAcademico({ persona, setpersona, siguiente, anterior }) {
                     <div className="grupo">
                         <label>Año de graduación</label>
                         <input type="number" placeholder="Ingrese el año de graduación" 
-                        value={persona.anio}
-                        onChange={(e) => setpersona({...persona, anio: e.target.value})} />
+                        value={persona.anio_graduacion}
+                        onChange={(e) => setpersona({...persona, anio_graduacion: e.target.value})} />
                     </div>
                     <div className="grupo">
                         <label>Cursos realizados</label>

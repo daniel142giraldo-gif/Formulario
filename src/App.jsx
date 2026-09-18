@@ -12,7 +12,7 @@ function App() {
 
   const [paso, setPaso] = useState(1);
 
-  const [idHojaVida, setidHojaVida] = useState(null);
+  const [idHojaVida, setidHojavida] = useState(null);
 
   const [persona, setpersona] = useState({
     foto: null,
@@ -29,7 +29,7 @@ function App() {
     nivel: "",
     institucion: "",
     titulo: "",
-    anio: "",
+    anio_graduacion: "",
     cursos: [],
 
 
@@ -50,14 +50,6 @@ function App() {
         ficha: persona.ficha,
         jornada: persona.jornada,
 
-        /*nivel: persona.nivel,
-        institucion: persona.institucion,
-        titulo: persona.titulo,
-        anio: persona.anio,
-        cursos: persona.cursos,
-
-        experiencias: persona.experiencias,*/
-
       };
 
       const respuesta = await fetch("http://127.0.0.1:5000/api/registrohv", {
@@ -76,10 +68,138 @@ function App() {
 
       const resultado = await respuesta.json();
 
-      setidHojaVida(resultado.id)
+      const idHojaVidaCreada = resultado.id;
+
+      setidHojavida(idHojaVidaCreada);
 
       console.log("respuesta realizada", resultado);
-      console.log("Id de la hoja de vida guardado", resultado.id);
+      console.log("Id de la hoja de vida guardado", idHojaVidaCreada);
+
+      const registrarEstudio = async () => {
+        const datosEstudio = {
+
+          nivel: persona.nivel,
+          institucion: persona.institucion,
+          titulo: persona.titulo,
+          anio_graduacion: persona.anio_graduacion
+
+        };
+      
+        const RegistroEstudio = await fetch(`http://127.0.0.1:5000/api/registroestudio/${idHojaVidaCreada}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(datosEstudio),
+        });
+    
+        if (!RegistroEstudio.ok) {
+          const error = await RegistroEstudio.text();
+          console.error("Error del servidor:", error);
+          return;
+        }
+
+        const resultadoEstudio = await RegistroEstudio.json()
+  
+        console.log("respuesta realizada", resultadoEstudio);
+      };
+
+      const registrarCursos = async () => {
+
+        for (const curso of persona.cursos) {
+            const datosCursos = {
+    
+              nombre: curso
+              
+            };
+    
+            const RegistroCurso = await fetch(`http://127.0.0.1:5000/api/registrocursos/${idHojaVidaCreada}`, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify(datosCursos),
+              });
+        
+              if (!RegistroCurso.ok) {
+                const error = await RegistroCurso.text();
+                console.error("Error del servidor:", error);
+                return;
+              }
+    
+            const resultadoCursos = await RegistroCurso.json()
+    
+            console.log("respuesta realizada", resultadoCursos);
+        }
+
+      };
+
+      const registrarExperiencia = async () => {
+
+        for (const experiencia of persona.experiencias) {
+    
+            const datosExperiencia = {
+    
+              empresa: experiencia.empresa,
+              cargo: experiencia.cargo,
+              tiempo: experiencia.tiempo,
+              funciones: experiencia.funciones.join(", ")
+              
+            };
+    
+            const RegistroExperiencias = await fetch(`http://127.0.0.1:5000/api/registroexperiencia/${idHojaVidaCreada}`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(datosExperiencia),
+            });
+      
+            if (!RegistroExperiencias.ok) {
+              const error = await RegistroExperiencias.text();
+              console.error("Error del servidor:", error);
+              return;
+            }
+    
+            const resultadoExperiencias = await RegistroExperiencias.json()
+    
+            console.log("respuesta realizada", resultadoExperiencias);
+
+            const idExperienciaCreada = resultadoExperiencias.id;
+
+            for (const habilidad of experiencia.habilidades) {
+
+              const datosHabilidad = {
+                nombre: habilidad
+      
+              };
+      
+              const RegistroHabilidad = await fetch(`http://127.0.0.1:5000/api/registrohabilidades/${idExperienciaCreada}`, {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify(datosHabilidad),
+              });
+          
+              if (!RegistroHabilidad.ok) {
+                const error = await RegistroHabilidad.text();
+                console.error("Error del servidor:", error);
+                return;
+              }
+      
+              const resultadoHabilidad = await RegistroHabilidad.json()
+      
+              console.log("respuesta realizada", resultadoHabilidad);
+  
+            }
+        }
+        
+      };
+
+      await registrarEstudio();
+      await registrarCursos();
+      await registrarExperiencia();
 
 
 

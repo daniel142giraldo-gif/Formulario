@@ -77,7 +77,7 @@ function VistaPrevia({ persona, anterior, guardarhojavida }) {
 
                     <tr>
                         <th>Año de graduación</th>
-                        <td>{persona.anio}</td>
+                        <td>{persona.anio_graduacion}</td>
                     </tr>
 
                     <tr>
